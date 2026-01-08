@@ -1,0 +1,28 @@
+- name: Install required packages
+  apt:
+    name:
+      - nginx
+      - mariadb-server
+      - php-fpm
+      - php-mysql
+      - php-cli
+      - unzip
+      - wget
+      - phpmyadmin
+      - python3-pymysql
+    update_cache: yes
+
+- name: Ensure PHP 8.3 FPM is running
+  service:
+    name: php8.3-fpm
+    state: started
+    enabled: yes
+- name: Ensure phpMyAdmin directory is readable by web server
+  file:
+    path: /usr/share/phpmyadmin
+    state: directory
+    owner: root
+    group: www-data
+    mode: '0755'
+    recurse: yes
+

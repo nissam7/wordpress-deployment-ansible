@@ -1,0 +1,13 @@
+- name: Prepare Ansible master SSH known_hosts
+  hosts: localhost
+  gather_facts: no
+
+
+- name: Configure WordPress Server
+  hosts: wordpress
+  become: yes
+  vars_files:
+    - vars.yml
+
+  roles:
+    - wordpress

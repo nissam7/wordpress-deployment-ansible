@@ -1,0 +1,41 @@
+# =====================================
+# DEFAULT SERVER — BLOCK IP ACCESS
+# =====================================
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+
+    server_name _;
+
+    return 444;
+}
+
+# =====================================
+# DOMAIN SERVER — WORDPRESS ONLY
+# =====================================
+server {
+    listen 80;
+    listen [::]:80;
+
+    server_name efg.nissam.online;
+
+    root /home/wpuser/wordpress/public;
+    index index.php index.html index.htm;
+
+    access_log /var/log/nginx/wordpress_access.log;
+    error_log  /var/log/nginx/wordpress_error.log;
+
+    location / {
+        try_files $uri $uri/ /index.php?$args;
+    }
+
+    location ~ \.php$ {
+        include snippets/fastcgi-php.conf;
+        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+    }
+
+    location ~ /\. {
+        deny all;
+    }
+}
+

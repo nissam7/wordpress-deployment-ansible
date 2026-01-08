@@ -1,0 +1,8 @@
+---
+- name: Remove old SSH host key for domain (master only)
+  known_hosts:
+    name: efg.nissam.online
+    state: absent
+  delegate_to: localhost
+  run_once: true
+

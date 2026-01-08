@@ -1,0 +1,25 @@
+---
+- name: Install Certbot and Nginx plugin
+  apt:
+    name:
+      - certbot
+      - python3-certbot-nginx
+    update_cache: yes
+
+- name: Obtain SSL certificate and configure Nginx
+  command: >
+    certbot --nginx
+    -d {{ domain }}
+    --non-interactive
+    --agree-tos
+    -m admin@{{ domain }}
+    --redirect
+  args:
+    creates: /etc/letsencrypt/live/{{ domain }}/fullchain.pem
+
+- name: Enable Certbot auto-renewal
+  systemd:
+    name: certbot.timer
+    enabled: yes
+    state: started
+

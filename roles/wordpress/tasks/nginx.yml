@@ -1,0 +1,48 @@
+---
+# 1️⃣ Remove broken phpMyAdmin conf (MUST be first)
+- name: Remove broken phpMyAdmin conf.d file
+  file:
+    path: /etc/nginx/conf.d/phpmyadmin.conf
+    state: absent
+
+# 2️⃣ Deploy WordPress as default Nginx site
+- name: Deploy WordPress as default Nginx site
+  template:
+    src: nginx-default.conf.j2
+    dest: /etc/nginx/sites-available/default
+    owner: root
+    group: root
+    mode: '0644'
+
+# 3️⃣ Ensure default site is enabled
+- name: Ensure default site is enabled
+  file:
+    src: /etc/nginx/sites-available/default
+    dest: /etc/nginx/sites-enabled/default
+    state: link
+    force: yes
+
+# 4️⃣ Remove any other enabled sites
+- name: Remove other enabled sites
+  file:
+    path: /etc/nginx/sites-enabled/wordpress
+    state: absent
+  ignore_errors: yes
+- name: Symlink phpMyAdmin into WordPress root
+  file:
+    src: /usr/share/phpmyadmin
+    dest: /home/wpuser/wordpress/public/phpmyadmin
+    state: link
+    force: yes
+
+# 5️⃣ FORCE nginx reload AFTER cleanup
+- name: Reload nginx to flush old configs
+  service:
+    name: nginx
+    state: reloaded
+
+# 6️⃣ Test nginx configuration (now it is clean)
+- name: Test Nginx configuration
+  command: nginx -t
+  notify: Restart nginx
+

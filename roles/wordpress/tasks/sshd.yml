@@ -1,0 +1,16 @@
+- name: Configure SFTP-only access for sftpusers
+  blockinfile:
+    path: /etc/ssh/sshd_config
+    block: |
+      Match Group sftpusers
+          ChrootDirectory /home/%u
+          ForceCommand internal-sftp -d /wordpress/public
+          AllowTcpForwarding no
+          X11Forwarding no
+    marker: "# {mark} ANSIBLE SFTP CONFIG"
+
+- name: Restart SSH service
+  service:
+    name: ssh
+    state: restarted
+

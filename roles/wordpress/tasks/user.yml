@@ -1,0 +1,56 @@
+- name: Create WordPress system user
+  user:
+    name: "{{ wp_user }}"
+    shell: /bin/bash
+    create_home: yes
+- name: Set SFTP password for wpuser
+  user:
+    name: "{{ wp_user }}"
+    password: "{{ sftp_password_hash }}"
+
+- name: Create web root
+  file:
+    path: "{{ wp_root }}"
+    state: directory
+    owner: "{{ wp_user }}"
+    group: www-data
+    mode: '0755'
+- name: Ensure home directory is accessible by web server
+  file:
+    path: /home/wpuser
+    mode: '0755'
+
+- name: Ensure WordPress parent directories are accessible
+  file:
+    path: /home/wpuser/wordpress
+    mode: '0755'
+# =========================
+# SFTP-only configuration
+# =========================
+
+- name: Ensure sftp group exists
+  group:
+    name: sftpusers
+    state: present
+
+- name: Add wpuser to sftp group
+  user:
+    name: "{{ wp_user }}"
+    groups: sftpusers
+    append: yes
+    shell: /usr/sbin/nologin
+
+- name: Fix ownership for chroot directory
+  file:
+    path: /home/{{ wp_user }}
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Ensure WordPress directory is writable by wpuser
+  file:
+    path: "{{ wp_root }}"
+    owner: "{{ wp_user }}"
+    group: "{{ wp_group }}"
+    recurse: yes
+

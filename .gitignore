@@ -1,0 +1,10 @@
+# Secrets
+vars.yml
+
+# Ansible
+*.retry
+*.log
+
+# Vault
+.vault
+
